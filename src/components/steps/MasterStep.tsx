@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useMasters } from "../../hooks/useMasters";
 import { useBookingStore } from "../../store/booking-store";
+import { MasterReviewsDrawer } from "../MasterReviewsDrawer";
 import type { Master } from "../../api/types";
 
 function StarIcon() {
@@ -47,11 +49,13 @@ function MasterCard({
   selected,
   onSelect,
   serviceIds,
+  onViewReviews,
 }: {
   master: Master;
   selected: boolean;
   onSelect: () => void;
   serviceIds: string[];
+  onViewReviews: () => void;
 }) {
   const servesAll = serviceIds.every((id) => master.serviceIds.includes(id));
 
@@ -59,8 +63,8 @@ function MasterCard({
     <div
       onClick={servesAll ? onSelect : undefined}
       className={[
-        "rounded-xl p-4 cursor-pointer transition-all",
-        !servesAll && "opacity-50 cursor-not-allowed",
+        "rounded-xl p-4 transition-all",
+        servesAll ? "cursor-pointer" : "opacity-50 cursor-not-allowed",
         selected
           ? "bg-brand-primary/5 border-2 border-brand-primary"
           : "bg-white border border-gray-200 hover:shadow-sm hover:border-gray-300",
@@ -90,8 +94,19 @@ function MasterCard({
               {master.rating.toFixed(1)}
             </span>
             <span className="text-xs text-gray-400">
-              ({master.reviewsCount} отзывов)
+              · {master.reviewsCount} отзывов
             </span>
+            {servesAll && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onViewReviews();
+                }}
+                className="ml-1 text-xs text-brand-primary hover:underline focus:outline-none"
+              >
+                Посмотреть
+              </button>
+            )}
           </div>
           {!servesAll && (
             <p className="text-xs text-warning-strong mt-1">
@@ -113,6 +128,8 @@ export function MasterStep() {
     setStep,
     goBack,
   } = useBookingStore();
+
+  const [reviewDrawerMaster, setReviewDrawerMaster] = useState<Master | null>(null);
 
   const serviceIds = selectedServices.map((s) => s.id);
 
@@ -187,6 +204,7 @@ export function MasterStep() {
                 selected={selectedMaster?.id === master.id}
                 onSelect={() => setMaster(master)}
                 serviceIds={serviceIds}
+                onViewReviews={() => setReviewDrawerMaster(master)}
               />
             ))}
           </div>
@@ -217,6 +235,15 @@ export function MasterStep() {
           </svg>
         </button>
       </div>
+
+      {/* Reviews drawer — rendered outside the scroll container */}
+      {reviewDrawerMaster && (
+        <MasterReviewsDrawer
+          masterId={reviewDrawerMaster.id}
+          masterName={reviewDrawerMaster.name}
+          onClose={() => setReviewDrawerMaster(null)}
+        />
+      )}
     </>
   );
 }

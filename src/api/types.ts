@@ -46,6 +46,8 @@ export interface CreateBookingRequest {
   customerPhone: string;
   customerComment?: string;
   locationId?: string;
+  applyLoyaltyPoints?: number;
+  referralCode?: string;
 }
 
 export interface CreateBookingResponse {
@@ -69,4 +71,37 @@ export interface CatalogResponse {
 
 export interface MastersResponse {
   masters: Master[];
+}
+
+export interface Review {
+  id: string;
+  customerFirstName: string;
+  date: string; // ISO date string
+  ratingOverall: number;
+  text?: string;
+  photoUrls?: string[];
+}
+
+export interface ReviewsResponse {
+  reviews: Review[];
+  total: number;
+}
+
+export interface CustomerLoyaltyInfo {
+  balance: number; // points (1 point = 1 ₽)
+  tier: string; // "Бронза" | "Серебро" | "Золото" | "Платина"
+  tierEmoji: string;
+  availableForBooking: number; // max redeemable points for current booking
+  firstName?: string;
+}
+
+export interface CustomerLookupResponse {
+  exists: boolean;
+  loyalty?: CustomerLoyaltyInfo;
+}
+
+export interface ReferralValidateResponse {
+  valid: boolean;
+  referralCode: string;
+  expiresAt?: string;
 }
