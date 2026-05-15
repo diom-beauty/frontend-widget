@@ -4,6 +4,9 @@ import type {
   AvailabilityResponse,
   CreateBookingRequest,
   CreateBookingResponse,
+  ReviewsResponse,
+  CustomerLookupResponse,
+  ReferralValidateResponse,
 } from "./types";
 
 // TODO: Replace MOCK_DELAY + mock data with real API calls once backend
@@ -131,6 +134,36 @@ const MOCK_MASTERS = [
   },
 ];
 
+const MOCK_REVIEWS: Record<string, ReviewsResponse["reviews"]> = {
+  m1: [
+    { id: "r1", customerFirstName: "Анна", date: "2026-05-01", ratingOverall: 5, text: "Ольга — настоящий профессионал! Стрижка получилась идеальной, очень рекомендую." },
+    { id: "r2", customerFirstName: "Мария", date: "2026-04-20", ratingOverall: 5, text: "Прекрасный мастер, очень внимательная. Буду приходить только к ней." },
+    { id: "r3", customerFirstName: "Елена", date: "2026-04-15", ratingOverall: 4, text: "Хорошая работа, укладка держалась весь день. Немного затянулась по времени." },
+    { id: "r4", customerFirstName: "Светлана", date: "2026-03-28", ratingOverall: 5, text: "Лучший мастер по стрижке в городе! Уже третий раз и всегда шикарно." },
+    { id: "r5", customerFirstName: "Наталья", date: "2026-03-10", ratingOverall: 4, text: "Довольна результатом, Ольга внимательно выслушала все пожелания." },
+    { id: "r6", customerFirstName: "Ирина", date: "2026-02-25", ratingOverall: 5 },
+    { id: "r7", customerFirstName: "Юлия", date: "2026-02-14", ratingOverall: 5, text: "Уже 4-й раз у Ольги — каждый раз остаюсь в восторге!" },
+    { id: "r8", customerFirstName: "Ксения", date: "2026-02-02", ratingOverall: 5, text: "Атмосфера, сервис, результат — всё на высшем уровне." },
+    { id: "r9", customerFirstName: "Дарья", date: "2026-01-18", ratingOverall: 4, text: "Хорошо поработала с непослушными волосами, буду возвращаться." },
+    { id: "r10", customerFirstName: "Виктория", date: "2026-01-05", ratingOverall: 5, text: "Невероятно талантливый мастер. Стрижка — произведение искусства." },
+  ],
+  m2: [
+    { id: "r11", customerFirstName: "Алина", date: "2026-05-03", ratingOverall: 5, text: "Анна — волшебник в окрашивании! Балаяж получился невероятный." },
+    { id: "r12", customerFirstName: "Полина", date: "2026-04-22", ratingOverall: 5, text: "Цвет держится уже два месяца, очень довольна." },
+    { id: "r13", customerFirstName: "Валерия", date: "2026-04-10", ratingOverall: 4, text: "Профессионально, аккуратно. Рекомендую для сложного окрашивания." },
+    { id: "r14", customerFirstName: "Анастасия", date: "2026-03-15", ratingOverall: 5, text: "Наконец нашла своего колориста! Именно то, что хотела." },
+  ],
+  m3: [
+    { id: "r15", customerFirstName: "Олеся", date: "2026-05-10", ratingOverall: 5, text: "Маша — лучший мастер маникюра! Покрытие держится три недели." },
+    { id: "r16", customerFirstName: "Татьяна", date: "2026-04-28", ratingOverall: 5, text: "Очень аккуратная работа, чистый кутикулярный маникюр." },
+    { id: "r17", customerFirstName: "Людмила", date: "2026-04-16", ratingOverall: 4, text: "Всё отлично, пришла ещё раз — довольна." },
+  ],
+  m4: [
+    { id: "r18", customerFirstName: "Вероника", date: "2026-05-07", ratingOverall: 5, text: "Дарья профессионально сделала уход за кожей. Лицо светится!" },
+    { id: "r19", customerFirstName: "Кристина", date: "2026-04-30", ratingOverall: 4, text: "Хорошая чистка, результат заметен сразу." },
+  ],
+};
+
 function generateMockSlots(): AvailabilityResponse["slots"] {
   const slots = [];
   const times = [
@@ -200,6 +233,83 @@ export class WidgetApiClient {
     );
     if (!res.ok) throw new Error("Не удалось загрузить расписание");
     return res.json() as Promise<AvailabilityResponse>;
+  }
+
+  async getMasterReviews(
+    masterId: string,
+    opts: { page?: number; ratingFilter?: "all" | "5" | "4+" } = {},
+  ): Promise<ReviewsResponse> {
+    const { page = 1, ratingFilter = "all" } = opts;
+    const PAGE_SIZE = 5;
+
+    if (USE_MOCKS) {
+      await delay(MOCK_DELAY);
+      const all = MOCK_REVIEWS[masterId] ?? [];
+      let filtered = all;
+      if (ratingFilter === "5") filtered = all.filter((r) => r.ratingOverall === 5);
+      else if (ratingFilter === "4+") filtered = all.filter((r) => r.ratingOverall >= 4);
+      const start = (page - 1) * PAGE_SIZE;
+      return {
+        reviews: filtered.slice(start, start + PAGE_SIZE),
+        total: filtered.length,
+      };
+    }
+    const params = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      offset: String((page - 1) * PAGE_SIZE),
+      ...(ratingFilter !== "all" ? { rating_min: ratingFilter === "5" ? "5" : "4" } : {}),
+    });
+    const res = await fetch(
+      `${this.baseUrl}/api/v1/public/${this.tenantSlug}/masters/${masterId}/reviews?${params}`,
+    );
+    if (!res.ok) throw new Error("Не удалось загрузить отзывы");
+    const json = (await res.json()) as { data: ReviewsResponse["reviews"]; meta: { count: number } };
+    return { reviews: json.data, total: json.meta.count };
+  }
+
+  // TODO: Implement on backend — GET /api/v1/public/{tenant_slug}/customers/lookup?phone={phone}
+  // Returns { exists, loyalty: { balance, tier, tierEmoji, availableForBooking, firstName } }
+  async lookupCustomer(phone: string): Promise<CustomerLookupResponse> {
+    if (USE_MOCKS) {
+      await delay(400);
+      const normalized = phone.replace(/\D/g, "");
+      if (normalized.endsWith("9991234567")) {
+        return {
+          exists: true,
+          loyalty: {
+            balance: 1250,
+            tier: "Серебро",
+            tierEmoji: "🥈",
+            availableForBooking: 1250,
+            firstName: "Анна",
+          },
+        };
+      }
+      return { exists: false };
+    }
+    const params = new URLSearchParams({ phone });
+    const res = await fetch(
+      `${this.baseUrl}/api/v1/public/${this.tenantSlug}/customers/lookup?${params}`,
+    );
+    if (!res.ok) throw new Error("lookup_failed");
+    const json = (await res.json()) as { data: CustomerLookupResponse };
+    return json.data;
+  }
+
+  async validateReferralCode(code: string): Promise<ReferralValidateResponse> {
+    if (USE_MOCKS) {
+      await delay(400);
+      if (code.toUpperCase() === "FRIEND2026") {
+        return { valid: true, referralCode: code.toUpperCase() };
+      }
+      throw new Error("NOT_FOUND");
+    }
+    const res = await fetch(
+      `${this.baseUrl}/api/v1/public/loyalty/referral/${encodeURIComponent(code)}`,
+    );
+    if (!res.ok) throw new Error("NOT_FOUND");
+    const json = (await res.json()) as { data: ReferralValidateResponse };
+    return json.data;
   }
 
   async createBooking(
