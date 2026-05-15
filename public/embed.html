@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Embed Snippet — DIOM Booking Widget</title>
+  <style>
+    body { font-family: monospace; padding: 2rem; background: #1a1a2e; color: #e2e8f0; }
+    pre { background: #0f0f1a; padding: 1.5rem; border-radius: 8px; font-size: 0.85rem; overflow-x: auto; border: 1px solid rgba(255,255,255,0.1); }
+    h1 { color: #4355ff; margin-bottom: 1.5rem; font-size: 1.2rem; }
+    h2 { color: #a0aec0; margin: 2rem 0 1rem; font-size: 1rem; }
+    .comment { color: #718096; }
+  </style>
+</head>
+<body>
+  <h1>DIOM Beauty Booking Widget — Embed Snippets</h1>
+
+  <h2>1. Минимальный вариант (только tenantSlug)</h2>
+  <pre>
+&lt;!-- 1. Добавьте placeholder --&gt;
+&lt;div id="diom-booking-widget" data-tenant="<span style="color:#48bb78">your-salon-slug</span>"&gt;&lt;/div&gt;
+
+&lt;!-- 2. Загрузите скрипт --&gt;
+&lt;script src="https://widget.diombeauty.io/v1/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  DiomBookingWidget.init();
+&lt;/script&gt;
+  </pre>
+
+  <h2>2. Полная конфигурация</h2>
+  <pre>
+&lt;div id="diom-booking-widget"&gt;&lt;/div&gt;
+
+&lt;script src="https://widget.diombeauty.io/v1/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  DiomBookingWidget.init({
+    tenantSlug: '<span style="color:#48bb78">your-salon-slug</span>',   <span class="comment">// обязательно</span>
+    mountPoint: '#diom-booking-widget',         <span class="comment">// default</span>
+    apiBaseUrl: 'https://api.diombeauty.io',    <span class="comment">// default</span>
+    primaryColor: '#4355FF',                    <span class="comment">// DIOM Blue по умолчанию</span>
+    language: 'ru',                             <span class="comment">// 'ru' | 'en'</span>
+    showMasterStep: true,                       <span class="comment">// показывать выбор мастера</span>
+    onSuccess: function(bookingId) {
+      console.log('Запись создана:', bookingId);
+    }
+  });
+&lt;/script&gt;
+  </pre>
+
+  <h2>3. WordPress / Tilda / Wix</h2>
+  <pre>
+<span class="comment">&lt;!-- Вставьте в HTML-блок вашего сайта --&gt;</span>
+&lt;div id="diom-booking-widget" data-tenant="<span style="color:#48bb78">your-salon-slug</span>"
+  style="max-width:480px; margin:0 auto;"&gt;&lt;/div&gt;
+&lt;script src="https://widget.diombeauty.io/v1/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;DiomBookingWidget.init();&lt;/script&gt;
+  </pre>
+
+  <h2>4. React-интеграция</h2>
+  <pre>
+import { useEffect, useRef } from 'react';
+
+export function BookingWidget() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const widget = window.DiomBookingWidget.init({
+      tenantSlug: '<span style="color:#48bb78">your-salon-slug</span>',
+      mountPoint: ref.current,
+      onSuccess: (id) =&gt; console.log('Booked:', id),
+    });
+    return () =&gt; widget.unmount();
+  }, []);
+
+  return &lt;div ref={ref} /&gt;;
+}
+  </pre>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veselova Beauty — Онлайн-запись</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, serif;
+      background: #faf9f7;
+      color: #2c2c2c;
+    }
+    /* Намеренно другой шрифт/стиль — чтобы проверить изоляцию */
+    h1 { font-size: 2rem; }
+    p { font-size: 1.1rem; }
+
+    .salon-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .salon-header h1 {
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+    .salon-header p {
+      opacity: 0.7;
+      font-size: 1rem;
+    }
+
+    .salon-nav {
+      background: white;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 1rem 2rem;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+    }
+    .salon-nav a {
+      text-decoration: none;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .salon-content {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .salon-info h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      color: #1a1a2e;
+    }
+    .salon-info p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+    .widget-wrapper h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      color: #333;
+      font-family: Georgia, serif;
+    }
+
+    @media (max-width: 900px) {
+      .salon-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .salon-footer {
+      background: #1a1a2e;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.85rem;
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Salon website header (styles should NOT bleed into widget) -->
+  <div class="salon-header">
+    <h1>VESELOVA BEAUTY</h1>
+    <p>Санкт-Петербург · Премиум-стилистика с 2018 года</p>
+  </div>
+
+  <nav class="salon-nav">
+    <a href="#">Услуги</a>
+    <a href="#">Мастера</a>
+    <a href="#">Галерея</a>
+    <a href="#">Акции</a>
+    <a href="#">Контакты</a>
+  </nav>
+
+  <div class="salon-content">
+    <div class="salon-info">
+      <h2>Запишитесь онлайн</h2>
+      <p>
+        Мы рады видеть вас в нашем салоне! Запись онлайн занимает меньше минуты —
+        выберите услугу, мастера и удобное время.
+      </p>
+      <p>
+        Работаем ежедневно с 9:00 до 21:00. Адрес: Санкт-Петербург,
+        Невский пр., 25, 2 этаж.
+      </p>
+      <p style="background: #f0f7ff; padding: 1rem; border-radius: 8px; border-left: 4px solid #4355ff;">
+        <strong>Тест изоляции стилей:</strong> эта страница использует Georgia шрифт,
+        другой body background и нестандартные стили. Виджет DIOM должен выглядеть
+        идентично во всех условиях.
+      </p>
+    </div>
+
+    <div class="widget-wrapper">
+      <h3>Онлайн-запись</h3>
+      <!-- Widget mount point -->
+      <div id="diom-booking-widget" data-tenant="veselova-beauty"></div>
+    </div>
+  </div>
+
+  <div class="salon-footer">
+    &copy; 2026 Veselova Beauty. Powered by <strong>DIOM Beauty</strong>
+  </div>
+
+  <!-- DIOM Booking Widget -->
+  <script src="/widget.js"></script>
+  <script>
+    DiomBookingWidget.init({
+      tenantSlug: 'veselova-beauty',
+      mountPoint: '#diom-booking-widget',
+      apiBaseUrl: 'http://localhost:8000',
+      primaryColor: '#4355FF',
+      onSuccess: function(bookingId) {
+        console.log('Запись создана:', bookingId);
+        // Optional: show custom thank-you message
+      }
+    });
+  </script>
+
+</body>
+</html>

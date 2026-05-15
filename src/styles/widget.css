@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap");
+
+@import "../../node_modules/@diom-beauty/tailwind-preset/src/index.css";
+
+/* ─── Widget Root Isolation ─────────────────────────────────────────────────── */
+/* All styles are scoped to .diom-widget-root to avoid host page conflicts */
+
+.diom-widget-root {
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
+  color: #18181b;
+  line-height: 1.5;
+}
+
+.diom-widget-root *,
+.diom-widget-root *::before,
+.diom-widget-root *::after {
+  box-sizing: inherit;
+}
+
+.diom-widget-root .font-serif-italic {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+}
+
+/* ─── Category Chips Scroll ──────────────────────────────────────────────────── */
+.diom-widget-root .chip-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.diom-widget-root .chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Calendar Custom ────────────────────────────────────────────────────────── */
+.diom-widget-root .diom-calendar {
+  width: 100%;
+}
+.diom-widget-root .diom-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.diom-widget-root .diom-calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  min-height: 2.25rem;
+}
+.diom-widget-root .diom-calendar-day:hover:not(.disabled):not(.selected) {
+  background-color: #eef0ff;
+}
+.diom-widget-root .diom-calendar-day.selected {
+  background-color: #4355ff;
+  color: white;
+}
+.diom-widget-root .diom-calendar-day.today:not(.selected) {
+  border: 1.5px solid #4355ff;
+  color: #4355ff;
+}
+.diom-widget-root .diom-calendar-day.disabled {
+  color: #d4d4d8;
+  cursor: not-allowed;
+}
+.diom-widget-root .diom-calendar-day.other-month {
+  color: #a1a1aa;
+}
+
+/* ─── Time Slot Grid ─────────────────────────────────────────────────────────── */
+.diom-widget-root .time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+@media (max-width: 360px) {
+  .diom-widget-root .time-slot-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ─── Smooth Step Transitions ────────────────────────────────────────────────── */
+@keyframes diom-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.diom-widget-root .step-enter {
+  animation: diom-fade-in 0.2s ease-out;
+}
+
+/* ─── Scrollable Content Area ─────────────────────────────────────────────────── */
+.diom-widget-root .widget-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.diom-widget-root .widget-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.diom-widget-root .widget-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.diom-widget-root .widget-scroll::-webkit-scrollbar-thumb {
+  background: #e4e4e7;
+  border-radius: 2px;
+}
