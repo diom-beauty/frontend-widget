@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { useBookingStore } from "../../store/booking-store";
@@ -26,6 +27,8 @@ export function SuccessStep({ onSuccess }: Props) {
     confirmedCode,
     reset,
   } = useBookingStore();
+
+  const [noReviewRequest, setNoReviewRequest] = useState(false);
 
   const handleReset = () => {
     if (confirmedBookingId) onSuccess?.(confirmedBookingId);
@@ -85,6 +88,21 @@ export function SuccessStep({ onSuccess }: Props) {
           </div>
         )}
       </div>
+
+      {/* Review request notice */}
+      {!noReviewRequest && (
+        <div className="mt-5 w-full bg-gray-50 rounded-xl px-4 py-3 text-left border border-gray-100">
+          <p className="text-xs text-gray-600 leading-relaxed">
+            💬 После визита мы пришлём ссылку для отзыва — это поможет другим клиентам выбрать мастера.
+          </p>
+          <button
+            onClick={() => setNoReviewRequest(true)}
+            className="mt-2 text-xs text-gray-400 hover:text-gray-500 underline focus:outline-none"
+          >
+            Не присылать запрос отзыва
+          </button>
+        </div>
+      )}
 
       <button
         onClick={handleReset}
